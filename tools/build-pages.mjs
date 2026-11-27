@@ -10,6 +10,7 @@
 // - <html lang/dir>, canonical, og:url, og:locale, the home link and the
 //   language switch's aria-current are adjusted for /ar/.
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,9 +92,18 @@ ar = ar.replace(homeLink, "$1/ar/$2");
 
 const banner = (from) =>
   `${DOCTYPE}<!-- Generated from ${from} by tools/build-pages.mjs. Do not edit by hand; run npm run build. -->\n`;
+// Cache-busting: link the stylesheet as main.css?v=<content hash>, so browsers and the CDN
+// always fetch the new CSS after a deploy (npm run build compiles the CSS before this step).
+const cssVersion = createHash("sha256").update(readFileSync(join(root, "assets", "css", "main.css"))).digest("hex").slice(0, 10);
+const CSS_HREF = 'href="/assets/css/main.css"';
+const versioned = (html) => {
+  if (html.split(CSS_HREF).length !== 2) throw new Error("expected exactly one main.css stylesheet link");
+  return html.replace(CSS_HREF, `href="/assets/css/main.css?v=${cssVersion}"`);
+};
+
 const write = (dir, html, from) => {
   mkdirSync(join(root, dir), { recursive: true });
-  writeFileSync(join(root, dir, "index.html"), html.replace(DOCTYPE, banner(from)));
+  writeFileSync(join(root, dir, "index.html"), versioned(html).replace(DOCTYPE, banner(from)));
 };
 
 write("en", src, "src/page.html");

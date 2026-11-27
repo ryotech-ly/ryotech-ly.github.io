@@ -58,6 +58,104 @@
 /* Arabic-only typographic tweaks, keyed to language (not direction): ar:leading-[1.9], ar:font-bold, ... */
 @custom-variant ar (&:lang(ar));
 
+/*
+  Light / dark themes.
+  Dark is the default. The page follows the system setting (prefers-color-scheme) unless the visitor picked a
+  theme with the toggle, which sets data-theme="light" | "dark" on <html> (stored in localStorage "ryotech-theme").
+  Light mode re-maps the same colour tokens, so every utility class (text-white, bg-ink-950, border-white/10, ...)
+  switches automatically: "white" becomes the navy foreground and "ink-950" the white page background.
+*/
+@layer base {
+  :root {
+    --logo-a: #22d3ee;
+    --logo-b: #b4c0ce;
+    --hero-glow: rgb(34 211 238 / 0.16);
+  }
+
+  :root[data-theme="light"] {
+    --color-ink-950: #ffffff;
+    --color-ink-900: #f1f5f9;
+    --color-ink-800: #e2e8f0;
+    --color-ink-700: #cbd5e1;
+    --color-white: #0a1628;
+    --color-steel-200: #1e293b;
+    --color-steel-300: #334155;
+    --color-steel-400: #475569;
+    --color-brand-200: #164e63;
+    --color-brand-300: #155e75;
+    --color-brand-400: #0e7490;
+    --logo-a: #0891b2;
+    --logo-b: #0a1628;
+    --hero-glow: rgb(14 116 144 / 0.1);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+    --color-ink-950: #ffffff;
+    --color-ink-900: #f1f5f9;
+    --color-ink-800: #e2e8f0;
+    --color-ink-700: #cbd5e1;
+    --color-white: #0a1628;
+    --color-steel-200: #1e293b;
+    --color-steel-300: #334155;
+    --color-steel-400: #475569;
+    --color-brand-200: #164e63;
+    --color-brand-300: #155e75;
+    --color-brand-400: #0e7490;
+    --logo-a: #0891b2;
+    --logo-b: #0a1628;
+    --hero-glow: rgb(14 116 144 / 0.1);
+    color-scheme: light;
+    }
+  }
+}
+
+@layer components {
+  .rt-a {
+    stroke: var(--logo-a);
+  }
+
+  .rt-b {
+    stroke: var(--logo-b);
+  }
+
+  .hero-mark {
+    background: radial-gradient(closest-side, var(--hero-glow), transparent 75%);
+  }
+
+  .theme-moon {
+    display: none;
+  }
+
+  :root[data-theme="light"] .theme-sun {
+    display: none;
+  }
+
+  /* !important: these images also carry responsive display utilities (md:block) from the utilities layer. */
+  :root[data-theme="light"] .dark-only {
+    display: none !important;
+  }
+
+  :root[data-theme="light"] .theme-moon {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .theme-sun {
+      display: none;
+    }
+
+    :root:not([data-theme="dark"]) .dark-only {
+      display: none !important;
+    }
+
+    :root:not([data-theme="dark"]) .theme-moon {
+      display: block;
+    }
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-ink-950);
@@ -91,8 +189,8 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--color-brand-400) 35%, transparent);
-    color: #fff;
+    background-color: color-mix(in oklab, var(--color-brand-400) 30%, transparent);
+    color: var(--color-white);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -141,7 +239,7 @@
     font-weight: 700;
     letter-spacing: 0;
     color: var(--color-steel-300);
-    background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) no-repeat 0 50% / 1px 0.6em;
+    background: linear-gradient(color-mix(in oklab, var(--color-white) 20%, transparent), color-mix(in oklab, var(--color-white) 20%, transparent)) no-repeat 0 50% / 1px 0.6em;
   }
 
   &:lang(ar)::after {

@@ -11,6 +11,7 @@ The site is static and bilingual, served by GitHub Pages from this repository:
 - **JavaScript:** only a few lines that remember the visitor's language choice. Both pages work fully without it.
 - **Styling:** Tailwind CSS v4, compiled ahead of time into [`assets/css/main.css`](assets/css/main.css). The browser never runs Tailwind.
 - **Fonts:** Inter for English and Cairo for Arabic, loaded from Google Fonts.
+- **Light and dark themes:** the site follows the visitor's system setting; the sun/moon button in the header overrides it and remembers the choice (`localStorage` key `ryotech-theme`). Light mode re-maps the colour tokens in `src/input.css`, so no extra classes are needed in the markup. The 404 page has no JavaScript and always follows the system setting.
 
 ## Repository layout
 
@@ -24,7 +25,8 @@ The site is static and bilingual, served by GitHub Pages from this repository:
 | `src/input.css` | Tailwind entry: design tokens (`ink`, `brand`, `steel`), base layer (Arabic typography, reduced motion), custom utilities. |
 | `assets/css/main.css` | **Built file. Commit it.** Rebuild after any change to `src/page.html`, `index.html`, `404.html` or `src/input.css`. |
 | `tools/build-pages.mjs` | Generates `en/index.html` and `ar/index.html`; fails if any key has no Arabic translation. |
-| `assets/img/` | Logo marks, hero emblem, app icons, social preview, CTA texture. All generated from the brand sources by `tools/generate_assets.py`. |
+| `assets/brand/` | Vector logo sources: `logo-mark.svg`, `logo-mark-light.svg`, `favicon.svg`. |
+| `assets/img/` | Logo marks, hero emblem, app icons, social preview and CTA texture, rendered from the brand SVGs. |
 | `favicon.ico`, `apple-touch-icon.png`, `site.webmanifest` | Icons and manifest. |
 | `CNAME` | Custom domain for GitHub Pages: `ryotech.ly`. |
 | `.gitattributes` | Forces LF line endings on checkout so the page generator behaves the same on every OS. |
@@ -37,7 +39,7 @@ Requires Node 20+ (dependencies are pinned in `package-lock.json`).
 
 ```bash
 npm ci              # install Tailwind (dev only)
-npm run build        # generate en/ and ar/ pages, then compile assets/css/main.css (minified)
+npm run build        # compile assets/css/main.css, then generate en/ and ar/ (they link main.css?v=<hash> so browsers never use a stale stylesheet)
 npm run build:pages  # only regenerate the two language pages
 npm run watch        # recompile CSS on change (run npm run build:pages after copy changes)
 python -m http.server 8080   # preview at http://localhost:8080/  (root-absolute paths need a server, not file://)
@@ -59,19 +61,13 @@ Language selection works like this:
 - Only the root `/` redirects: to the remembered language, otherwise to `/en/`.
 - Old links with `?lang=ar` or `?lang=en` still work on any page: they go to the requested language (`/?lang=ar` → `/ar/`), keeping other query parameters and the `#hash`, even when the browser blocks storage.
 
-### Regenerating images
+### Logo and images
 
-All images are generated from the two brand sources, a 2048×2048 logo and a 3584×1184 banner. You need Python 3 with Pillow and numpy:
+The logo is the flat "RT" mark (option 29a). Its vector sources live in [`assets/brand/`](assets/brand/):
+- `logo-mark.svg` (for dark backgrounds), `logo-mark-light.svg` (for light backgrounds);
+- `favicon.svg` (the mark on a navy rounded tile, used as the browser icon).
 
-```bash
-python tools/generate_assets.py --logo path/to/logo.jpg --banner path/to/banner.jpg
-# or through npm; arguments after `--` are passed to the script, and both are required:
-npm run assets -- --logo path/to/logo.jpg --banner path/to/banner.jpg
-```
-
-The script writes everything under `assets/img/`, plus `favicon.ico` and `apple-touch-icon.png`. It also checks its own output and stops with an error if:
-- the cut-out logo no longer matches the original closely enough, or
-- the edges of the cut-out are not fully transparent.
+The raster files (`assets/img/logo-mark-*.webp`, `icon-*.png`, `og-image.jpg`, `favicon.ico`, `apple-touch-icon.png`) were rendered from these SVGs. The full brand kit (all colour variants, lockups with the name, social icons) is kept outside this repository, in the company's `marketing/brand-final` folder.
 
 ### Checks before publishing
 

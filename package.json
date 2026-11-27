@@ -4,11 +4,10 @@
   "private": true,
   "description": "Ryotech corporate landing page (static, bilingual EN/AR) served by GitHub Pages at ryotech.ly",
   "scripts": {
-    "build": "npm run build:pages && npm run build:css",
+    "build": "npm run build:css && npm run build:pages",
     "build:pages": "node tools/build-pages.mjs",
     "build:css": "tailwindcss -i ./src/input.css -o ./assets/css/main.css --minify",
-    "watch": "tailwindcss -i ./src/input.css -o ./assets/css/main.css --watch",
-    "assets": "python tools/generate_assets.py"
+    "watch": "tailwindcss -i ./src/input.css -o ./assets/css/main.css --watch"
   },
   "license": "UNLICENSED",
   "devDependencies": {
