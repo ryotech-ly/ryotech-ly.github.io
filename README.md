@@ -116,3 +116,20 @@ Do these steps in this order.
 The contact buttons use `mailto:contact@ryotech.ly`, so that mailbox must exist.
 - Keep the domain's **MX** records when you edit DNS.
 - Add **SPF** and **DMARC** records from your email provider, so mail from the domain gets delivered.
+
+## Cloudflare Workers (moving off GitHub Pages)
+
+Every push to `main` also publishes the site to Cloudflare Workers static assets
+(`.github/workflows/deploy-cloudflare.yml`, config in `wrangler.jsonc`, extra response
+headers in `cloudflare/_headers`). The workflow builds the pages, copies only the public
+files into `dist/` and runs `wrangler deploy`; unknown paths get `404.html`.
+
+- It needs the repository (or `ryotech-ly` organization) secrets `CLOUDFLARE_API_TOKEN`
+  (Workers Scripts: Edit; for the domain step also Workers Routes and DNS: Edit on
+  `ryotech.ly`) and `CLOUDFLARE_ACCOUNT_ID`. Without them the job only prints a warning.
+- Until the domain moves, the Worker answers on its `workers.dev` address only and
+  GitHub Pages keeps serving `ryotech.ly`.
+- Moving the domain: remove the GitHub Pages `A`/`AAAA`/`CNAME` records of `ryotech.ly`
+  and `www`, add `"routes": [{ "pattern": "ryotech.ly", "custom_domain": true },
+  { "pattern": "www.ryotech.ly", "custom_domain": true }]` to `wrangler.jsonc`, push, then
+  turn GitHub Pages off and delete `CNAME`.
